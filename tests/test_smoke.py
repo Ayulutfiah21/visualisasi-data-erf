@@ -5,7 +5,6 @@ import pandas as pd
 from streamlit.testing.v1 import AppTest
 
 from src import metrics as M, simulation as S
-from src.config import PAGES
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -36,6 +35,7 @@ def test_multiplier_identity():
 
 def test_all_pages_render():
     at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=90).run()
-    for pg in PAGES:
-        at.sidebar.radio[0].set_value(pg).run()
-        assert not at.exception, (pg, at.exception)
+    assert not at.exception, at.exception
+    for page in ("overview", "performance", "products", "insights", "forecast"):
+        at.switch_page(f"app_pages/{page}.py").run()
+        assert not at.exception, (page, at.exception)

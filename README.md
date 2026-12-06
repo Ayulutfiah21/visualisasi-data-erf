@@ -13,6 +13,7 @@ Framework: **Streamlit** + Plotly. Entry point: `streamlit_app.py`.
 | Proyeksi & Simulasi | Jika target tumbuh X%, tuas apa yang perlu naik? Skenario Conservative/Baseline/Optimistic. |
 
 Filter global (sidebar): periode, brand, kategori. Semua halaman mengikutinya; state dipertahankan lewat `st.session_state`.
+Tema merah ritel diatur di `.streamlit/config.toml` dan `src/ui.py`; toolbar Streamlit disembunyikan (`toolbarMode = "minimal"`). Tombol Share/GitHub di Streamlit Community Cloud adalah milik platform dan hanya tampil bagi pemilik aplikasi yang sedang login.
 
 ## Menjalankan lokal
 ```bash
@@ -26,7 +27,7 @@ Uji otomatis (opsional): `pip install pytest && pytest -q`.
 ## Deploy ke Streamlit Community Cloud
 1. Push folder ini ke repository GitHub (tanpa folder `.venv`).
 2. Di https://share.streamlit.io pilih **Create app** → hubungkan repository.
-3. Pilih branch dan **Main file path: `streamlit_app.py`**.
+3. Pilih branch dan **Main file path: `streamlit_app.py`** (halaman ada di folder `app_pages/`).
 4. Tidak ada secret yang dibutuhkan (semua data ada di `data/`, ±1 MB).
 5. Klik **Deploy**, lalu periksa kelima halaman dan filter setelah aplikasi hidup.
 
@@ -45,29 +46,33 @@ src/metrics.py          KPI, bulan parsial, ABC, anomali, insight otomatis
 src/simulation.py       proyeksi dasar + simulasi what-if
 src/charts.py           semua grafik Plotly
 src/ui.py               CSS, sidebar, filter, komponen
-src/views/              satu modul per halaman
+app_pages/              skrip halaman untuk navigasi atas (st.navigation)
+src/views/              logika dan grafik tiap halaman
 tests/test_smoke.py
 ```
 Tidak dipakai lagi dari proyek lama: `decision_priority_actions.csv` (subset dari file bundling/cross-selling), `produk_kelas_A/B/C.csv` (ABC dihitung ulang mengikuti filter; hasilnya dicek identik: 184/234/431 produk), `time_series_revenue_actual.csv` (turunan dari transaksi).
 
 ## Keputusan data
+- **Catatan detail** (baris identik, definisi transaksi, batasan) sengaja tidak ditampilkan di dashboard agar bersih; semuanya ada di bagian ini.
 - **Bulan parsial:** Desember 2025 hanya memuat 7 hari. Ditandai (batang diarsir), dikeluarkan dari pertumbuhan, baseline, dan simulasi. Berlaku juga bila filter periode memotong sebuah bulan.
 - **Baris identik (448):** dipertahankan dan hanya dicatat (tidak ada ID order untuk memastikan salah/benar).
 - **“Transaksi”** = baris penjualan, bukan struk atau pelanggan.
 - **Bundling/cross-selling:** hasil jadi dari proyek lama (kode pembuatnya tidak ada). Pola nilai support menunjukkan basis ±250 “keranjang”, kemungkinan per hari — perlu dikonfirmasi.
 
 ## Dokumentasi simulasi
-**Bukan prediksi model.** Proyek asli tidak menyertakan model dengan variabel input; yang ada:
+**Skenario bukan prediksi model.** Proyek tidak menyertakan model dengan variabel input, sehingga skenario dihitung dari proyeksi dasar dengan asumsi pengguna:
 
-*Proyeksi dasar* (dari bulan penuh): rata-rata bulan penuh · rata-rata 3 bulan penuh terakhir · tren linear (OLS; R² ditampilkan, peringatan bila < 0,3).
+*Proyeksi dasar — default:* **ARIMA dari analisis Data Science proyek** (`time_series_revenue_forecast.csv`: nilai proyeksi, batas bawah, dan batas atas dipakai apa adanya; batas bawah/atas menjadi Conservative/Optimistic). Berlaku untuk seluruh data tanpa filter brand/kategori/periode, dengan horizon maksimal 3 bulan sesuai file. Bila filter aktif, otomatis beralih ke metode statistik sederhana di bawah.
+
+*Alternatif* (dari bulan penuh): rata-rata bulan penuh · rata-rata 3 bulan penuh terakhir · tren linear (OLS; R² ditampilkan, peringatan bila < 0,3).
 Rentang = ±1,96 × simpangan baku historis (bukan interval kepercayaan model). Data < 1 tahun, jadi musiman diabaikan.
 
-*Skenario:* Conservative / Optimistic = proyeksi dasar × (persentil ke-25 / ke-75 penjualan bulanan ÷ rata-rata).
+*Skenario (metode alternatif):* Conservative / Optimistic = proyeksi dasar × (persentil ke-25 / ke-75 penjualan bulanan ÷ rata-rata).
 
 | Parameter | Arti | Rentang |
 |---|---|---|
 | Periode proyeksi | Jumlah bulan setelah bulan penuh terakhir | 1–6 |
-| Metode proyeksi dasar | Lihat di atas | 3 pilihan |
+| Metode proyeksi dasar | Lihat di atas | 4 pilihan |
 | Target pertumbuhan | Relatif terhadap proyeksi dasar periode yang sama | 0–50% |
 | Perubahan jumlah transaksi | Pengali (1+x) | −30…+60% |
 | Perubahan nilai rata-rata per transaksi | Pengali (1+x) | −30…+60% |

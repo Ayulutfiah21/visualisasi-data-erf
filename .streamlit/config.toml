@@ -1,10 +1,22 @@
 [theme]
 base = "light"
-primaryColor = "#17324D"
-backgroundColor = "#F5F6F8"
+primaryColor = "#C8102E"
+backgroundColor = "#FBF6F4"
 secondaryBackgroundColor = "#FFFFFF"
-textColor = "#1B2430"
+textColor = "#2A1F1F"
+borderColor = "#EBD9D5"
+baseRadius = "large"
 font = "sans-serif"
+
+[theme.sidebar]
+backgroundColor = "#A30D26"
+secondaryBackgroundColor = "#7F0A1D"
+textColor = "#FFFFFF"
+primaryColor = "#FFD24D"
+borderColor = "#C23A4F"
+
+[client]
+toolbarMode = "minimal"
 
 [server]
 headless = true

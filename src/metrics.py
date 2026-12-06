@@ -133,7 +133,8 @@ def period_compare(df: pd.DataFrame, month_a, month_b, by: str = "kategori") -> 
 
 
 # ---------------------------------------------------------------- insight otomatis (semua dari data)
-def build_insights(df: pd.DataFrame, monthly: pd.DataFrame, daily: pd.Series, abc: pd.DataFrame) -> list[str]:
+def build_insights(df: pd.DataFrame, monthly: pd.DataFrame, daily: pd.Series, abc: pd.DataFrame,
+                   partial_note: bool = True) -> list[str]:
     out: list[str] = []
     if df.empty:
         return out
@@ -141,13 +142,13 @@ def build_insights(df: pd.DataFrame, monthly: pd.DataFrame, daily: pd.Series, ab
     if len(full) >= 2:
         b, w = full.loc[full["revenue"].idxmax()], full.loc[full["revenue"].idxmin()]
         out.append(f"Bulan penuh terbaik adalah **{b['label']}** ({rupiah(b['revenue'])}), terendah **{w['label']}** "
-                   f"({rupiah(w['revenue'])}); bulan terbaik {pct(b['revenue'] / w['revenue'] - 1, 0)} lebih tinggi dari terendah.")
+                   f"({rupiah(w['revenue'])}).")
     g = last_full_growth(monthly)
     if g:
         out.append(f"Pada bulan penuh terakhir ({month_label(g['bulan'])}), penjualan {'naik' if g['growth'] >= 0 else 'turun'} "
                    f"**{pct(abs(g['growth']))}** dibanding {month_label(g['prev'])}.")
     part = monthly[monthly["parsial"] & (monthly["hari_data"] > 0)]
-    for _, r in part.iterrows():
+    for _, r in (part.iterrows() if partial_note else []):
         out.append(f"{r['label']} baru memuat **{int(r['hari_data'])} dari {int(r['hari_bulan'])} hari**, "
                    f"sehingga tidak dibandingkan dengan bulan penuh.")
     cat = share_table(df, "kategori")
@@ -158,7 +159,7 @@ def build_insights(df: pd.DataFrame, monthly: pd.DataFrame, daily: pd.Series, ab
     if len(abc):
         n_a = int((abc["kelas"] == "A").sum())
         out.append(f"Sekitar **{num(n_a)} produk** ({pct(n_a / len(abc), 0)} dari {num(len(abc))} produk) "
-                   f"menghasilkan 80% penjualan (Kelas A).")
+                   f"menghasilkan 80% penjualan (produk andalan).")
     if len(daily) and daily.max() > 0 and len(full):
         d = daily.idxmax()
         mrev = daily[daily.index.to_period("M") == d.to_period("M")].sum()

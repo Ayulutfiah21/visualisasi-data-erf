@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 METHODS = {
+    "ds": "ARIMA (hasil analisis Data Science)",
     "avg": "Rata-rata bulan penuh",
     "avg3": "Rata-rata 3 bulan penuh terakhir",
     "trend": "Tren linear bulan penuh",
@@ -55,6 +56,14 @@ def baseline_projection(full: pd.DataFrame, method: str, horizon: int) -> tuple[
                         "lo": np.clip(level - 1.96 * sd, 0, None), "hi": level + 1.96 * sd})
     info["sd"] = float(sd)
     return out, info
+
+
+def legacy_projection(legacy: pd.DataFrame, horizon: int) -> pd.DataFrame:
+    """Proyeksi hasil analisis Data Science (time_series_revenue_forecast.csv) apa adanya, termasuk batas bawah/atas."""
+    t = legacy.sort_values("tanggal").head(horizon)
+    return pd.DataFrame({"bulan": t["tanggal"].dt.to_period("M").dt.to_timestamp().to_numpy(),
+                         "baseline": t["forecast_revenue"].to_numpy(dtype=float),
+                         "lo": t["lower_ci"].to_numpy(dtype=float), "hi": t["upper_ci"].to_numpy(dtype=float)})
 
 
 def scenario_ratios(full: pd.DataFrame) -> tuple[float, float]:

@@ -84,7 +84,7 @@ def trend_line(series: pd.Series, name: str, money: bool = True, height: int = 3
     sc = MJT if money else 1.0
     fig = go.Figure(go.Scatter(x=series.index, y=series.values / sc, mode="lines", name=name,
                                line=dict(color=C["actual"], width=2), fill="tozeroy" if area else None,
-                               fillcolor="rgba(23,50,77,0.08)",
+                               fillcolor="rgba(200,16,46,0.08)",
                                customdata=[rupiah(v) if money else num(v) for v in series.values],
                                hovertemplate="%{x|%d %b %Y}<br>" + name + ": %{customdata}<extra></extra>"))
     fig.update_yaxes(title_text="Rp juta" if money else None, tickformat=",.0f", rangemode="tozero")
@@ -100,7 +100,7 @@ def hbar(labels, values, height: int = 300, money: bool = True, color: str | Non
     fig = go.Figure(go.Bar(x=values, y=labels, orientation="h", marker_color=color or C["actual"],
                            text=txt, textposition="outside", cliponaxis=False,
                            hovertemplate="%{y}<br>%{text}<extra></extra>"))
-    fig.update_xaxes(visible=False, range=[0, max(values) * (1.6 if money else 1.3) if max(values) > 0 else 1])
+    fig.update_xaxes(visible=False, range=[0, max(values) * (1.9 if money else 1.3) if max(values) > 0 else 1])
     fig.update_yaxes(gridcolor="rgba(0,0,0,0)", automargin=True)
     return _base(fig, height, legend=False)
 
@@ -161,7 +161,7 @@ def weekday_heatmap(matrix: pd.DataFrame, height: int = 330) -> go.Figure:
         return empty_fig()
     cols = [pd.Timestamp(c).strftime("%d %b") for c in matrix.columns]
     fig = go.Figure(go.Heatmap(z=matrix.to_numpy() / MJT, x=cols, y=WEEKDAYS,
-                               colorscale=[[0, "#F1F4F8"], [0.5, "#86A8C9"], [1, C["actual"]]],
+                               colorscale=[[0, "#FDF1F0"], [0.5, "#F0A5AD"], [1, C["actual"]]],
                                xgap=2, ygap=2, colorbar=dict(title="Rp juta", thickness=10),
                                hovertemplate="Pekan mulai %{x}<br>%{y}: Rp%{z:,.1f} juta<extra></extra>"))
     fig.update_yaxes(autorange="reversed", gridcolor="rgba(0,0,0,0)")
@@ -201,7 +201,7 @@ def treemap(df: pd.DataFrame, height: int = 440) -> go.Figure:
                 texttemplate="<b>%{label}</b><br>%{percentRoot:.1%}", textfont=dict(family=FONT, color="white"),
         hovertemplate="%{label}<br>%{value:,.0f} (%{percentRoot:.1%} dari total)<extra></extra>",
         root_color="rgba(0,0,0,0)"))
-    blues = ["#17324D", "#2C5282", "#3F6E9A", "#5A82A8", "#7497B8", "#8FA3B8", "#A8B8C8"]
+    blues = ["#C8102E", "#1F2A44", "#8C1C2B", "#5B6B8C", "#D9534F", "#9AA3B2", "#E4747F"]
     cat_ids = sorted([x for x in ids if x.startswith("c|")], key=lambda i: -values[ids.index(i)])
     shade = {i: blues[k % len(blues)] for k, i in enumerate(cat_ids)}
     cols = ["rgba(0,0,0,0)"]
@@ -218,7 +218,7 @@ def pareto_curve(abc: pd.DataFrame, height: int = 360) -> go.Figure:
     n = len(abc)
     x = np.arange(1, n + 1) / n * 100
     fig = go.Figure(go.Scatter(x=np.r_[0, x], y=np.r_[0, abc["cum_share"] * 100], mode="lines", name="Kumulatif penjualan",
-                               line=dict(color=C["actual"], width=2.5), fill="tozeroy", fillcolor="rgba(23,50,77,0.08)",
+                               line=dict(color=C["actual"], width=2.5), fill="tozeroy", fillcolor="rgba(200,16,46,0.08)",
                                hovertemplate="%{x:.1f}% produk teratas → %{y:.1f}% penjualan<extra></extra>"))
     for k, col in (("A", C["actual"]), ("B", C["actual_soft"])):
         cnt = int((abc["kelas"] == k).sum())
@@ -227,7 +227,7 @@ def pareto_curve(abc: pd.DataFrame, height: int = 360) -> go.Figure:
             xx = upto / n * 100
             yy = abc.loc[abc["kelas"] == k, "cum_share"].iloc[-1] * 100
             fig.add_scatter(x=[xx], y=[yy], mode="markers+text", marker=dict(size=10, color=col, line=dict(color="white", width=1.5)),
-                            showlegend=False, text=[f"Kelas {k}: {num(cnt)} produk → {yy:.0f}% penjualan"],
+                            showlegend=False, text=[f"{ {'A': 'Andalan', 'B': '+ Pendukung'}[k]}: {num(cnt)} produk → {yy:.0f}% penjualan"],
                             textposition="bottom right", hoverinfo="skip")
     fig.update_xaxes(title_text="% produk (urut dari penjualan terbesar)", ticksuffix="%", range=[0, 100])
     fig.update_yaxes(title_text="% kumulatif penjualan", ticksuffix="%", range=[0, 102])
@@ -257,10 +257,10 @@ def anomaly_chart(daily: pd.Series, anomalies: pd.DataFrame, height: int = 340) 
     fig = trend_line(daily, "Penjualan harian", height=height, area=False)
     fig.update_layout(showlegend=True)
     if len(anomalies):
-        fig.add_scatter(x=anomalies["tanggal"], y=anomalies["revenue"] / MJT, mode="markers", name="Hari menyimpang",
+        fig.add_scatter(x=anomalies["tanggal"], y=anomalies["revenue"] / MJT, mode="markers", name="Lonjakan",
                         marker=dict(size=10, color=C["forecast"], line=dict(color="white", width=1.5)),
                         customdata=[rupiah(v) for v in anomalies["revenue"]],
-                        hovertemplate="%{x|%d %b %Y}<br>%{customdata}<extra>Menyimpang</extra>")
+                        hovertemplate="%{x|%d %b %Y}<br>%{customdata}<extra>Lonjakan</extra>")
     return fig
 
 
@@ -287,7 +287,7 @@ def forecast_chart(hist: pd.DataFrame, proj: pd.DataFrame, scen: dict, user_seri
                     line=dict(color=C["actual"], width=3), marker=dict(size=7),
                     customdata=[rupiah(v) for v in hist["revenue"]], hovertemplate="%{x}<br>Realisasi: %{customdata}<extra></extra>")
     fig.add_scatter(x=px_ + px_[::-1], y=list(scen["optimistic"] / MJT) + list((scen["conservative"] / MJT)[::-1]),
-                    mode="lines", fill="toself", fillcolor="rgba(217,142,4,0.14)", line=dict(width=0), hoverinfo="skip",
+                    mode="lines", fill="toself", fillcolor="rgba(242,169,0,0.16)", line=dict(width=0), hoverinfo="skip",
                     name="Rentang Conservative–Optimistic")
     fig.add_scatter(x=px_, y=user_series / MJT, mode="lines+markers", name="Skenario Anda",
                     line=dict(color=C["scenario"], width=3), marker=dict(size=8),
@@ -322,7 +322,7 @@ def lever_chart(req: pd.DataFrame, rise: dict[str, float], height: int = 330) ->
     cap = 200.0
     fig = go.Figure(go.Bar(x=[min(v * 100, cap) for v in r["perlu_naik"]], y=r["tuas"], orientation="h",
                            name="Kenaikan yang dibutuhkan", marker_color=C["scenario"],
-                           text=[pct(v, 1) + (" (batang dipotong)" if v * 100 > cap else "") for v in r["perlu_naik"]],
+                           text=[pct(v, 1) + (" ▸" if v * 100 > cap else "") for v in r["perlu_naik"]],
                            textposition="outside", cliponaxis=False,
                            hovertemplate="%{y}: perlu naik %{text}<extra></extra>"))
     hist = [rise.get(t) for t in r["tuas"]]
@@ -345,3 +345,21 @@ def sensitivity_chart(sens: pd.DataFrame, height: int = 320) -> go.Figure:
     fig.update_xaxes(ticksuffix="%", range=[0, max(s["dampak"].max() * 100 * 1.3, 1)])
     fig.update_yaxes(gridcolor="rgba(0,0,0,0)", automargin=True)
     return _base(fig, height, legend=False)
+
+
+def donut(labels, values, height: int = 340) -> go.Figure:
+    """Seberapa besar porsi tiap kategori terhadap total?"""
+    labels, values = list(labels), list(values)
+    if not labels or sum(values) <= 0:
+        return empty_fig()
+    tot = float(sum(values))
+    fig = go.Figure(go.Pie(
+        labels=labels, values=values, hole=0.6, sort=False, direction="clockwise",
+        marker=dict(colors=SERIES[: len(labels)], line=dict(color="white", width=2)),
+        text=[pct(v / tot, 0) if v / tot >= 0.04 else "" for v in values], textinfo="text",
+        textfont=dict(color="white", size=12, family=FONT), insidetextorientation="horizontal",
+        customdata=[rupiah(v) for v in values], hovertemplate="%{label}<br>%{customdata} (%{percent})<extra></extra>"))
+    fig.add_annotation(text=f"<b>{rupiah(tot)}</b>", showarrow=False, font=dict(size=12, color=C["text"]))
+    _base(fig, height, legend=True)
+    fig.update_layout(legend=dict(orientation="v", x=1.0, y=0.5, xanchor="left", yanchor="middle"))
+    return fig
