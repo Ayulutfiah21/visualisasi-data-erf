@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 
-APP_NAME = "EraPhone Retail Intelligence"
+APP_NAME = "EP Retail Intelligence"
 FONT = "Plus Jakarta Sans, Segoe UI, system-ui, sans-serif"
 
 # Satu warna = satu makna, dipakai konsisten di semua halaman.

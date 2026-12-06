@@ -1,7 +1,7 @@
 """Entry point: streamlit run streamlit_app.py"""
 import streamlit as st
 
-st.set_page_config(page_title="EraPhone Retail Intelligence", page_icon="📱", layout="wide",
+st.set_page_config(page_title="EP Retail Intelligence", page_icon="📱", layout="wide",
                    initial_sidebar_state="expanded")
 
 from src import ui  # noqa: E402  (set_page_config harus dipanggil pertama)

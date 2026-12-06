@@ -1,4 +1,4 @@
-# EraPhone Retail Intelligence (dashboard BI ritel — Streamlit)
+# EP Retail Intelligence (dashboard BI ritel — Streamlit)
 
 Redesign dari proyek `dashboard-bi-main` menjadi dashboard keputusan untuk manajer ritel.
 Framework: **Streamlit** + Plotly. Entry point: `streamlit_app.py`.
